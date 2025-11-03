@@ -64,7 +64,7 @@ public class ItemManager implements Client
     {
         System.out.println(_className+".sendRequest: Sending item requests");
         String serviceName = _mainApp._serviceName; // 获取服务名称
-        String [] itemNames = {"AFX="};// 项目名称列表，这里以黄金的国际标识符为例
+        String [] itemNames = {"EUR="};// 项目名称列表，这里以黄金的国际标识符为例
         short msgModelType = RDMMsgTypes.MARKET_PRICE;// 消息模型类型，表示市场价格
 
         OMMItemIntSpec ommItemIntSpec = new OMMItemIntSpec();// 创建OMM项目规范实例

@@ -70,7 +70,7 @@ public class LoginClient implements Client
     // 注册客户端并获取句柄
     private OMMMsg encodeLoginReqMsg()
     {
-        String username = "Xtra_123";// 默认用户名为"guest"
+        String username = "ERIC";// 默认用户名为"guest"
     //    try { username = System.getProperty("user.name"); }  catch( Exception e ) {} // 获取系统用户名
         String application = "333"; // 应用程序ID
         String position = "1.1.1.1/net";// 默认位置

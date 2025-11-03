@@ -176,7 +176,7 @@ public class QSConsumer
 
 
         //String connectionName = "myNamespace::conConnection";
-        String sessionName = "myNS::mySeen";
+        String sessionName = "myNamespace::myConnection";
         _session = Session.acquire( sessionName);
         //_session = Session.acquire( connectionName);
 
@@ -231,10 +231,10 @@ public class QSConsumer
 
     public void initializeConfigDb(ConfigDb configDb) {
 
-        configDb.addVariable("myNS.Sessions.mySeen.connectionList","myCon2");
-        configDb.addVariable("myNS.Connections.myCon2.connectionType","RSSL");
-        configDb.addVariable("myNS.Connections.myCon2.serverList","117.50.172.220");
-        configDb.addVariable("myNS.Connections.myCon2.portNumber","14002");
+        configDb.addVariable("myNamespace.Sessions.myConnection.connectionList","myConnetion");
+        configDb.addVariable("myNamespace.Connections.myConnetion.connectionType","RSSL");
+        configDb.addVariable("myNamespace.Connections.myConnetion.serverList","8.141.94.37");
+        configDb.addVariable("myNamespace.Connections.myConnetion.portNumber","14002");
 
 //         configDb.addVariable("myNS.Sessions.mySeen.connectionList","myCon1");
 //        configDb.addVariable("myNS.Connections.myCon1.connectionType","RSSL");
