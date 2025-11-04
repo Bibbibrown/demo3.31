@@ -13,6 +13,7 @@ import com.reuters.rfa.session.omm.OMMItemIntSpec;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 
 // This class is a Client implementation that is utilized to handle item requests
 // and responses between application and RFA.
@@ -51,11 +52,17 @@ public class ItemManager implements Client
 
     private	String	_className = "ItemManager";// 类名
 
+    private HashMap<Handle, String> _handleToItemName; // 新增：句柄到项目名称的映射
+
     // constructor
     public ItemManager(QSConsumer mainApp)
     {
         _mainApp = mainApp;// 设置主应用程序引用
         _itemHandles = new ArrayList<Handle>();// 初始化句柄列表
+
+        //2025-11-04
+        //@@初始化映射
+        _handleToItemName = new HashMap<Handle, String>();
     }
 
     // creates streaming request messages for items and register them to RFA
@@ -101,6 +108,10 @@ public class ItemManager implements Client
             Handle  itemHandle = _mainApp.getOMMConsumer().registerClient(
             		_mainApp.getEventQueue(), ommItemIntSpec, this, null);// 注册客户端并返回句柄
             _itemHandles.add(itemHandle);// 将句柄添加到句柄列表
+
+            //2025-11-04
+            //@@保存映射关系
+            _handleToItemName.put(itemHandle, itemName);
         }
         pool.releaseMsg(ommmsg); // 释放消息池中的消息
     }
@@ -145,10 +156,16 @@ public class ItemManager implements Client
 
         OMMItemEvent ie = (OMMItemEvent) event;
         OMMMsg respMsg = ie.getMsg();
-        
+
+        //@@通过句柄获取对应的项目名称
+        //2025-11-04
+        Handle handle = event.getHandle();
+        String itemName = _handleToItemName.get(handle);
+        System.out.println("收到数据 for: " + itemName + " (Handle: " + handle + ")");
+
         try {
             // parseIp 方法是 void 返回类型，直接调用即可
-            GenericOMMParser.parseIp(respMsg, _mainApp._ipAddress);
+            GenericOMMParser.parseWithName(respMsg, _mainApp._ipAddress,itemName);
         } catch (Exception e) {
             System.out.println("处理消息时发生错误: " + e.getMessage());
         }

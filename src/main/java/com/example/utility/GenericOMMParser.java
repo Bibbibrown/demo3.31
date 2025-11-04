@@ -8,6 +8,7 @@ import com.reuters.rfa.dictionary.*;
 import com.reuters.rfa.omm.*;
 import com.reuters.rfa.rdm.*;
 import com.reuters.rfa.utility.HexDump;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
@@ -28,6 +29,7 @@ import java.util.Vector;
  * time. CURRENT_PAGE requires only one page to be parsed at a time.
  */
 @Component
+@Slf4j
 public final class GenericOMMParser
 {
     private static HashMap<Integer, FieldDictionary> DICTIONARIES = new HashMap<Integer, FieldDictionary>();
@@ -36,6 +38,11 @@ public final class GenericOMMParser
 
     private static boolean INTERNAL_DEBUG = false;
     private static String ipAddress;
+
+    //2025-11-04
+    // 添加当前消息上下文
+    private static OMMMsg currentMessage;
+    private static String currentItemName;
 
 
 //    @Autowired
@@ -106,6 +113,28 @@ public final class GenericOMMParser
      */
 
     public static final void parseIp(OMMMsg msg,String ip)
+    {
+        System.out.println(ip);
+        ipAddress = ip;
+
+        try {
+            // 尝试从消息中提取项目名称
+            if (msg.has(OMMMsg.HAS_ATTRIB_INFO)) {
+                OMMAttribInfo attribInfo = msg.getAttribInfo();
+                if (attribInfo.has(OMMAttribInfo.HAS_NAME)) {
+                    currentItemName = attribInfo.getName();
+                    System.out.println("从消息中提取的项目名称: " + currentItemName);
+                }
+            }
+            parseMsg(msg, System.out);
+        } finally {
+            currentMessage = null;
+            currentItemName = null;
+        }
+
+    }
+
+    public static final void parseWithName(OMMMsg msg,String ip,String itemName)
     {
         System.out.println(ip);
         ipAddress = ip;
@@ -205,6 +234,11 @@ public final class GenericOMMParser
      */
     //解析2 第二次调用
     public static final void parseMsg(OMMMsg msg, PrintStream ps)
+    {
+        parseMsg(msg, ps, 0);
+    }
+
+    public static final void parseMsgWithName(OMMMsg msg, PrintStream ps)
     {
         parseMsg(msg, ps, 0);
     }
@@ -732,6 +766,10 @@ public final class GenericOMMParser
     {
         try
         {
+
+            String itemName = getCurrentItemName();
+            log.info("解析项目："+itemName);
+
             switch (entry.getType())
 
             {
@@ -747,6 +785,8 @@ public final class GenericOMMParser
                             OMMData data = null;
                             if (fe.getDataType() == OMMTypes.UNKNOWN) {
                                 data = fe.getData(fiddef.getOMMType());
+
+                                log.info(itemName+"->项:"+fiddef.getName()+" 值:"+data.toString());
 
                                 //保存实时数据
                                 saveFieldEntity(entry,fiddef, data);
@@ -820,6 +860,27 @@ public final class GenericOMMParser
         {
             ps.println("ERROR Invalid data: " + e.getMessage());
         }
+    }
+
+    /**
+     * 2025-11-04
+     * 自定义方法 获取当前处理的项目名称
+     * @return
+     */
+    private static String getCurrentItemName() {
+        if (currentItemName != null) {
+            return currentItemName;
+        }
+
+        // 从当前消息中提取
+        if (currentMessage != null && currentMessage.has(OMMMsg.HAS_ATTRIB_INFO)) {
+            OMMAttribInfo attribInfo = currentMessage.getAttribInfo();
+            if (attribInfo.has(OMMAttribInfo.HAS_NAME)) {
+                return attribInfo.getName();
+            }
+        }
+
+        return "未知项目";
     }
 
     private static void  saveFieldEntity(OMMEntry entry ,FidDef fidDef, OMMData data){
